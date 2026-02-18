@@ -19,6 +19,3 @@ yarn-error.log
 *.swn
 database/database.sqlite
 database/database.sqlite-journal
-/public/docs
-/public/openapi.yaml
-scribe/endpoints.yaml

@@ -1,0 +1,160 @@
+{
+    "variable": [
+        {
+            "id": "baseUrl",
+            "key": "baseUrl",
+            "type": "string",
+            "name": "string",
+            "value": "http:\/\/localhost:8000\/api"
+        }
+    ],
+    "info": {
+        "name": "Secure Drop API",
+        "_postman_id": "ff1609e6-41b9-410d-b5e1-4e59771e8545",
+        "description": "API documentation for the Secure Drop service - Anonymous secret sharing with encryption.",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
+    },
+    "item": [
+        {
+            "name": "Health",
+            "description": "",
+            "item": [
+                {
+                    "name": "Check API health status.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/health",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/health"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns the current health status of the API.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n  \"success\": true,\n  \"message\": \"API is healthy\",\n  \"data\": {\n    \"status\": \"ok\",\n    \"timestamp\": \"2026-02-17T12:51:30Z\"\n  }\n}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Secrets",
+            "description": "",
+            "item": [
+                {
+                    "name": "Create a new secret.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/secrets",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/secrets"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"text\":\"whpnmbieevyprik\",\"ttlSeconds\":12,\"maxViews\":13}"
+                        },
+                        "description": "Stores an encrypted secret with optional time-to-live and view limits.\nThe secret is encrypted at rest using Laravel's encryption.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\n  \"success\": true,\n  \"message\": \"Secret created successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"expiresAt\": \"2026-02-17T13:51:30Z\",\n    \"remainingViews\": 1,\n    \"maxViews\": 1\n  }\n}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\n  \"success\": false,\n  \"message\": \"Validation failed\",\n  \"code\": 422,\n  \"details\": {\n    \"text\": [\"The text field is required.\"]\n  }\n}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Retrieve and decrypt a secret.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/secrets\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/secrets\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "et",
+                                    "description": "The ID of the secret."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns the decrypted secret text. This operation decrements the remaining views count.\nWhen remaining views reaches 0, the secret is permanently deleted.\nIf the secret has expired or been exhausted, it is deleted and an error is returned.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n  \"success\": true,\n  \"message\": null,\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"text\": \"This is my secret message\",\n    \"remainingViews\": 0,\n    \"maxViews\": 1,\n    \"expiresAt\": \"2026-02-17T13:51:30Z\"\n  }\n}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\n  \"success\": false,\n  \"message\": \"Secret not found\",\n  \"code\": 404\n}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\n  \"success\": false,\n  \"message\": \"Secret has expired\",\n  \"code\": 410\n}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "noauth"
+    }
+}
